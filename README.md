@@ -1,5 +1,5 @@
 # Goods Stock Monitor
-
+![Goods Stock Monitor Screenshot](screenshot.png)
 ## 1. 使用方法 / Usage / 使用方法
 
 ### 中文
