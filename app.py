@@ -1,5 +1,4 @@
 import streamlit as st
-import requests
 
 from database import init_db, add_product, get_products, delete_product, update_product_status, update_product_active
 from stock_checker import check_stock
@@ -30,16 +29,13 @@ def check_products():
         if not product["is_active"]:
             continue
 
-        try:
-            status = check_stock(product["url"])
+
+        status = check_stock(product["url"])
 #OUT_OF_STOCK
-            if product["status"] == "OUT_OF_STOCK" and status == "IN_STOCK":
-                send_notification(product["name"])
+        if product["status"] != "IN_STOCK" and status == "IN_STOCK":
+            send_notification(product["name"])
 
-            update_product_status(product["id"], status)
-
-        except requests.RequestException:
-            update_product_status(product["id"], "UNKNOWN")
+        update_product_status(product["id"], status)
 
 def scheduled_stock_check():
     print("Updated")

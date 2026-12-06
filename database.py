@@ -1,6 +1,5 @@
 import sqlite3
 from pathlib import Path
-from apscheduler.schedulers.background import BackgroundScheduler
 # 数据库文件的位置
 DB_PATH = Path(__file__).parent / "data" / "products.db"
 

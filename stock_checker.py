@@ -2,7 +2,7 @@
 import requests
 import json
 from bs4 import BeautifulSoup
-
+from urllib.parse import urlparse
 
 def fetch_page(url):
     headers = {
@@ -33,38 +33,40 @@ def parse_cafe24(html):
         except (json.JSONDecodeError, TypeError):
             continue
 
-        # JSON-LD の中から availability を探す
-        def find_availability(obj):
+        # availability を探す
+        def find_availabilities(obj):
+            results = []
+
             if isinstance(obj, dict):
                 if "availability" in obj:
-                    return obj["availability"]
+                    results.append(obj["availability"])
 
                 for value in obj.values():
-                    result = find_availability(value)
-                    if result:
-                        return result
+                    results.extend(find_availabilities(value))
 
             elif isinstance(obj, list):
                 for item in obj:
-                    result = find_availability(item)
-                    if result:
-                        return result
+                    results.extend(find_availabilities(item))
 
-            return None
+            return results
 
-        availability = find_availability(data)
+        availabilities = find_availabilities(data)
 
-        if availability == "https://schema.org/InStock":
+        if "https://schema.org/InStock" in availabilities:
             return "IN_STOCK"
 
-        elif availability == "https://schema.org/OutOfStock":
+        elif "https://schema.org/OutOfStock" in availabilities:
             return "OUT_OF_STOCK"
 
     return "UNKNOWN"
 
 
 def detect_site(url):
-    if "yostarkr.store" in url:
+    hostname = urlparse(url).hostname
+
+    if hostname == "yostarkr.store" or (
+        hostname and hostname.endswith(".yostarkr.store")
+    ):
         return "cafe24"
 
     return None
